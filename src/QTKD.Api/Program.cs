@@ -37,8 +37,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(c =>
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "QTKD API v1");
-        c.RoutePrefix = string.Empty; // Mở Swagger ngay trang chủ root (/)
     });
+
+    // Tự động chuyển hướng từ trang chủ "/" về "/swagger"
+    app.MapGet("/", () => Results.Redirect("/swagger"));
 }
 
 app.UseHttpsRedirection();
