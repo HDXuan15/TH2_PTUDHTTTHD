@@ -1,0 +1,8 @@
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+.dotnet_cli/
+appsettings.Production.json
