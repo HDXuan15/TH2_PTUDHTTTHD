@@ -1,7 +1,7 @@
 # HỆ THỐNG QUẢN TRỊ KINH DOANH (QTKD) - PHASE 2 (TUẦN 05)
 
 > 🔗 **Git Repository URL**: [https://github.com/HDXuan15/TH2_PTUDHTTTHD](https://github.com/HDXuan15/TH2_PTUDHTTTHD)  
-> 👤 **Sinh viên thực hiện**: [HDXuan15](https://github.com/HDXuan15)  
+> 👤 **Sinh viên thực hiện**: Hình Diễm Xuân - 23127524 
 > 📌 **Bài thực hành**: Phase 2 — Xây dựng hệ thống QTKD (Tuần 05, 06, 07)
 
 Dự án thực hành môn **Phát triển ứng dụng Hệ thống thông tin hiện đại**.
