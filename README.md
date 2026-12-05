@@ -184,7 +184,7 @@ Hệ thống có file kịch bản chạy thử tự động: `src/QTKD.Api/QTKD
 7. **Bước 7: Thử chuyển thẳng từ Draft sang Approved (CTR-03)**:
    Gọi `PUT /api/contracts/{id}/status?targetStatus=Approved` $\rightarrow$ **Bị từ chối** (HTTP 400 Bad Request, mã lỗi `CTR-03`).
 8. **Bước 8: Gửi duyệt lặp lại cùng hợp đồng (Idempotency)**:
-   Gọi `POST /api/contracts/{id}/submit` $\rightarrow$ Trả về kết quả thông báo hợp đồng đã ở `PendingApproval`, không lặp lại xử lý.
+   Gọi `POST /api/contracts/{id}/submit` $\rightarrow$ **Bị từ chối** (**HTTP 409 Conflict**, mã lỗi `ALREADY_SUBMITTED`), không tạo thêm xử lý trùng lặp.
 
 ---
 

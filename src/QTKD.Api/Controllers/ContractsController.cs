@@ -92,6 +92,7 @@ public class ContractsController : ControllerBase
         if (!result.Success)
         {
             if (result.ErrorCode == "NOT_FOUND") return NotFound(result);
+            if (result.ErrorCode == "ALREADY_SUBMITTED") return Conflict(result);
             // Vi phạm CTR-02 trả về HTTP 400 Bad Request kèm thông báo chi tiết
             return BadRequest(result);
         }

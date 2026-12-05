@@ -129,12 +129,12 @@ public class ContractService : IContractService
         }
 
         // Xử lý gửi lặp (Idempotency theo Mục 4.3 - Bước 12):
-        // Nếu hợp đồng đã ở PendingApproval, trả về thông báo đã gửi duyệt mà không tạo thêm lượt xử lý trùng
+        // Nếu hợp đồng đã ở PendingApproval, từ chối xử lý lặp lại để không tạo thêm kết quả trùng
         if (contract.Status == ContractStatus.PendingApproval)
         {
-            return ApiResponse<ContractResponseDto>.Ok(
-                MapToDto(contract), 
-                "Hợp đồng này đã được gửi trình duyệt trước đó (trạng thái hiện tại đã là PendingApproval). Không lặp lại xử lý.");
+            return ApiResponse<ContractResponseDto>.Fail(
+                "Hợp đồng này đã được gửi trình duyệt trước đó (trạng thái hiện tại: PendingApproval). Không cho phép gửi lặp lại.",
+                "ALREADY_SUBMITTED");
         }
 
         // QUY TẮC CTR-02: Kiểm tra các điều kiện bắt buộc trước khi gửi duyệt
