@@ -1,11 +1,12 @@
-# HỆ THỐNG QUẢN TRỊ KINH DOANH (QTKD) - PHASE 2 (TUẦN 05)
+# HỆ THỐNG QUẢN TRỊ KINH DOANH (QTKD) - PHASE 2 (TUẦN 05 & 06)
 
 > 🔗 **Git Repository URL**: [https://github.com/HDXuan15/TH2_PTUDHTTTHD](https://github.com/HDXuan15/TH2_PTUDHTTTHD)  
-> 👤 **Sinh viên thực hiện**: Hình Diễm Xuân - 23127524 
+> 👤 **Sinh viên thực hiện**: Hình Diễm Xuân - 23127524  
 > 📌 **Bài thực hành**: Phase 2 — Xây dựng hệ thống QTKD (Tuần 05, 06, 07)
 
-Dự án thực hành môn **Phát triển ứng dụng Hệ thống thông tin hiện đại**.
-Mã nguồn Tuần 05: Xây dựng nền tảng Web API, Entity Framework Core và kết nối PostgreSQL.
+Dự án thực hành môn **Phát triển ứng dụng Hệ thống thông tin hiện đại**.  
+• **Tuần 05**: Xây dựng nền tảng Web API, Entity Framework Core và kết nối PostgreSQL.  
+• **Tuần 06**: Lập trình chức năng CRUD Customer, Pricing, Contract và kiểm soát bộ 3 quy tắc nghiệp vụ **CTR-01, CTR-02, CTR-03** cho User Story **US03** (Gửi trình duyệt hợp đồng).
 
 ---
 
@@ -17,27 +18,45 @@ Dự án được tổ chức theo kiến trúc phân tầng rõ ràng (N-Tier /
 QTKD/
 ├── src/
 │   ├── QTKD.Core/                     # Tầng nghiệp vụ & Mô hình thực thể
-│   │   └── Entities/
-│   │       ├── Customer.cs            # Thực thể Khách hàng
-│   │       ├── Contract.cs            # Thực thể Hợp đồng
-│   │       ├── PriceList.cs           # Thực thể Bảng giá
-│   │       └── PriceItem.cs           # Thực thể Mục giá / Đơn giá dịch vụ
+│   │   ├── Constants/
+│   │   │   └── ContractStatus.cs      # Hằng số trạng thái hợp đồng (Draft, PendingApproval, ...)
+│   │   ├── DTOs/                      # Data Transfer Objects cho API Request & Response
+│   │   │   ├── CustomerDtos.cs
+│   │   │   ├── ContractDtos.cs
+│   │   │   └── PriceListDtos.cs
+│   │   ├── Entities/                  # Thực thể cơ sở dữ liệu
+│   │   │   ├── Customer.cs
+│   │   │   ├── Contract.cs
+│   │   │   ├── PriceList.cs
+│   │   │   └── PriceItem.cs
+│   │   └── Services/                  # Interfaces xử lý nghiệp vụ & validation rules
+│   │       ├── IContractService.cs
+│   │       ├── ICustomerService.cs
+│   │       └── IPriceListService.cs
 │   ├── QTKD.Infrastructure/           # Tầng truy cập dữ liệu & EF Core
 │   │   ├── Data/
 │   │   │   └── QtkdDbContext.cs       # DbContext, cấu hình quan hệ & Seed Data
-│   │   └── Migrations/                # Migrations tự động của EF Core
+│   │   ├── Migrations/                # Migrations tự động của EF Core
+│   │   └── Services/                  # Hiện thực hóa nghiệp vụ & kiểm soát CTR-01, 02, 03
+│   │       ├── ContractService.cs
+│   │       ├── CustomerService.cs
+│   │       └── PriceListService.cs
 │   └── QTKD.Api/                      # Tầng Web API (ASP.NET Core Web API)
 │       ├── Controllers/
-│       │   ├── CustomersController.cs # GET /api/customers
-│       │   └── ContractsController.cs # GET /api/contracts/{id}
-│       ├── appsettings.json           # Cấu hình chuỗi kết nối PostgreSQL mẫu
+│       │   ├── CustomersController.cs # CRUD Khách hàng
+│       │   ├── ContractsController.cs # CRUD Hợp đồng & Gửi duyệt (US03)
+│       │   └── PriceListsController.cs# Bảng giá & Mục giá
+│       ├── appsettings.json           # Cấu hình chuỗi kết nối mẫu
 │       ├── appsettings.Development.json # Cấu hình môi trường dev
-│       └── Program.cs                 # Khởi tạo DI, DbContext, Swagger UI
+│       ├── Program.cs                 # Khởi tạo DI, DbContext, Swagger UI
+│       └── QTKD.Api.http              # Kịch bản gọi API kiểm thử tự động
 ├── docs/
 │   ├── specifications.md              # Đặc tả yêu cầu Phase 1 (US03, AC, sơ đồ trạng thái, CTR-01..03)
+│   ├── api_week06.md                  # Danh sách API tuần 06, request/response mẫu & bảng đối chiếu code
 │   ├── architecture.md                # Sơ đồ và tài liệu mô tả kiến trúc
 │   └── database/
-│       └── init_database.sql          # Mã nguồn SQL tạo bảng và seed data thuần
+│       ├── init_database.sql          # Mã nguồn SQL tạo database và seed data
+│       └── update_week06.sql          # Script cập nhật migration tuần 06
 ├── tests/                             # Thư mục kiểm thử (chuẩn bị cho Tuần 7)
 ├── QTKD.sln                           # Solution chính
 └── README.md
@@ -145,60 +164,32 @@ Sau khi ứng dụng khởi chạy thành công:
 
 ---
 
-## 4. Thử nghiệm các Endpoint API
+## 4. Kịch bản Thử nghiệm Nghiệp vụ Tuần 06 (US03 & CTR-01, 02, 03)
 
-### 1. Endpoint: Lấy danh sách khách hàng
-* **Phương thức**: `GET`
-* **URL**: `/api/customers`
-* **Mẫu gọi curl**:
-  ```bash
-  curl -X GET "http://localhost:5000/api/customers" -H "accept: application/json"
-  ```
-* **Kết quả trả về mẫu**:
-  ```json
-  [
-    {
-      "id": 1,
-      "name": "Công ty Minh Phát",
-      "status": "Active"
-    },
-    {
-      "id": 2,
-      "name": "Công ty TNHH Hoàng Long",
-      "status": "Active"
-    }
-  ]
-  ```
+Hệ thống có file kịch bản chạy thử tự động: `src/QTKD.Api/QTKD.Api.http`. Chi tiết request/response mẫu trong [`docs/api_week06.md`](docs/api_week06.md).
 
-### 2. Endpoint: Lấy chi tiết hợp đồng theo Id
-* **Phương thức**: `GET`
-* **URL**: `/api/contracts/1`
-* **Mẫu gọi curl**:
-  ```bash
-  curl -X GET "http://localhost:5000/api/contracts/1" -H "accept: application/json"
-  ```
-* **Kết quả trả về mẫu**:
-  ```json
-  {
-    "id": 1,
-    "contractNo": "HD-2026-018",
-    "customerId": 1,
-    "startDate": "2026-01-01T00:00:00Z",
-    "endDate": "2026-12-31T00:00:00Z",
-    "status": "Draft",
-    "customer": {
-      "id": 1,
-      "name": "Công ty Minh Phát",
-      "status": "Active"
-    }
-  }
-  ```
+### Luồng Demo tuần tự theo đúng đề bài (Mục 4.3 - Bước 13):
+1. **Bước 1: Tạo khách hàng mới** (`POST /api/customers`):
+   Tạo khách hàng "Công ty Cổ phần Công nghệ Sao Mai" (Active).
+2. **Bước 2: Tạo hợp đồng mới ở Draft** (`POST /api/contracts`):
+   Tạo hợp đồng với ngày hiệu lực hợp lệ, trạng thái tự động khởi tạo là `Draft`.
+3. **Bước 3: Gửi duyệt khi thiếu file tài liệu bắt buộc (CTR-02)**:
+   Gọi `POST /api/contracts/{id}/submit` $\rightarrow$ **Thất bại** (HTTP 400 Bad Request, mã lỗi `CTR-02`). Hợp đồng vẫn giữ nguyên trạng thái `Draft`.
+4. **Bước 4: Bổ sung dữ liệu tài liệu đính kèm (CTR-01)**:
+   Gọi `PUT /api/contracts/{id}` $\rightarrow$ **Thành công** (Hợp đồng ở Draft được phép sửa theo CTR-01).
+5. **Bước 5: Gửi duyệt lại sau khi bổ sung hợp lệ (CTR-02, CTR-03)**:
+   Gọi `POST /api/contracts/{id}/submit` $\rightarrow$ **Thành công** (Chuyển sang `PendingApproval`).
+6. **Bước 6: Thử sửa hợp đồng khi đang ở PendingApproval (CTR-01)**:
+   Gọi `PUT /api/contracts/{id}` $\rightarrow$ **Bị từ chối** (HTTP 400 Bad Request, mã lỗi `CTR-01`). Dữ liệu giữ nguyên.
+7. **Bước 7: Thử chuyển thẳng từ Draft sang Approved (CTR-03)**:
+   Gọi `PUT /api/contracts/{id}/status?targetStatus=Approved` $\rightarrow$ **Bị từ chối** (HTTP 400 Bad Request, mã lỗi `CTR-03`).
+8. **Bước 8: Gửi duyệt lặp lại cùng hợp đồng (Idempotency)**:
+   Gọi `POST /api/contracts/{id}/submit` $\rightarrow$ Trả về kết quả thông báo hợp đồng đã ở `PendingApproval`, không lặp lại xử lý.
 
 ---
 
-## 5. Minh chứng nộp bài Tuần 05
-Theo mục 3.4 của đề bài:
-1. **Mã nguồn**: Đã phân tách rõ tầng API (`QTKD.Api`), tầng Domain (`QTKD.Core`), tầng Data (`QTKD.Infrastructure`).
-2. **Migration**: Thư mục `src/QTKD.Infrastructure/Migrations` và file script `docs/database/init_database.sql`.
-3. **Sơ đồ kiến trúc & Đặc tả yêu cầu**: Chi tiết trong `docs/architecture.md`, `docs/specifications.md` và `README.md`.
-4. **Ảnh/Video đối chiếu**: Thực hiện chụp màn hình kết quả gọi API trên Swagger/Postman và xem dữ liệu tương ứng trong bảng PostgreSQL (`SELECT * FROM "Customers";` và `SELECT * FROM "Contracts";`).
+## 5. Minh chứng nộp bài Tuần 06
+Theo mục 4.5 của đề bài:
+1. **Mã nguồn**: Cập nhật vào repository của tuần 05, kèm migration bổ sung `AddContractDetails`.
+2. **Tài liệu API & Bảng đối chiếu**: Chi tiết trong [`docs/api_week06.md`](docs/api_week06.md) và [`docs/specifications.md`](docs/specifications.md).
+3. **Minh chứng Database**: Script SQL khởi tạo hoàn chỉnh [`docs/database/init_database.sql`](docs/database/init_database.sql) và script cập nhật [`docs/database/update_week06.sql`](docs/database/update_week06.sql).

@@ -42,6 +42,9 @@ public class QtkdDbContext : DbContext
             entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
             entity.Property(e => e.StartDate).HasColumnType("timestamp with time zone");
             entity.Property(e => e.EndDate).HasColumnType("timestamp with time zone");
+            entity.Property(e => e.Description).HasMaxLength(1000);
+            entity.Property(e => e.AttachmentUrl).HasMaxLength(500);
+            entity.Property(e => e.TotalAmount).HasPrecision(18, 2);
         });
 
         // Cấu hình bảng PriceList
@@ -83,7 +86,10 @@ public class QtkdDbContext : DbContext
                 CustomerId = 1,
                 StartDate = DateTime.SpecifyKind(new DateTime(2026, 1, 1), DateTimeKind.Utc),
                 EndDate = DateTime.SpecifyKind(new DateTime(2026, 12, 31), DateTimeKind.Utc),
-                Status = "Draft"
+                Status = "Draft",
+                Description = "Hợp đồng dịch vụ bảo trì CNTT 2026",
+                AttachmentUrl = null, // Chưa có file đính kèm -> để test luồng lỗi CTR-02
+                TotalAmount = 50000000m
             }
         );
 

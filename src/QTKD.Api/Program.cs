@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using QTKD.Core.Services;
 using QTKD.Infrastructure.Data;
+using QTKD.Infrastructure.Services;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +9,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Cấu hình DbContext kết nối PostgreSQL
 builder.Services.AddDbContext<QtkdDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Đăng ký Business Services cho Dependency Injection
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IContractService, ContractService>();
+builder.Services.AddScoped<IPriceListService, PriceListService>();
 
 // Cấu hình Controllers và xử lý vòng lặp quan hệ JSON (ReferenceHandler)
 builder.Services.AddControllers()

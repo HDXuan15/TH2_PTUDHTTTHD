@@ -30,6 +30,10 @@ namespace QTKD.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AttachmentUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("ContractNo")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -37,6 +41,10 @@ namespace QTKD.Infrastructure.Migrations
 
                     b.Property<int>("CustomerId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("timestamp with time zone");
@@ -48,6 +56,10 @@ namespace QTKD.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.HasKey("Id");
 
@@ -61,9 +73,11 @@ namespace QTKD.Infrastructure.Migrations
                             Id = 1,
                             ContractNo = "HD-2026-018",
                             CustomerId = 1,
+                            Description = "Hợp đồng dịch vụ bảo trì CNTT 2026",
                             EndDate = new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Utc),
                             StartDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Status = "Draft"
+                            Status = "Draft",
+                            TotalAmount = 50000000m
                         });
                 });
 

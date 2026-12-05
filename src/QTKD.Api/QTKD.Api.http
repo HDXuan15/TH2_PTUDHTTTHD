@@ -1,9 +1,147 @@
-@QTKD.Api_HostAddress = http://localhost:5000
+@QTKD.Api_HostAddress = http://localhost:5229
 
-### Lấy danh sách khách hàng
+###############################################################################
+# 1. PHÂN HỆ KHÁCH HÀNG (CUSTOMER)
+###############################################################################
+
+### 1.1. Lấy danh sách toàn bộ khách hàng
 GET {{QTKD.Api_HostAddress}}/api/customers
 Accept: application/json
 
-### Lấy chi tiết hợp đồng theo Id (kèm thông tin khách hàng)
+### 1.2. Xem chi tiết khách hàng theo Id
+GET {{QTKD.Api_HostAddress}}/api/customers/1
+Accept: application/json
+
+### 1.3. Tạo khách hàng mới hợp lệ
+POST {{QTKD.Api_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Công ty Cổ phần Công nghệ Sao Mai",
+  "status": "Active"
+}
+
+### 1.4. Tạo khách hàng thiếu tên (Kiểm tra validation)
+POST {{QTKD.Api_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "status": "Active"
+}
+
+### 1.5. Cập nhật thông tin khách hàng
+PUT {{QTKD.Api_HostAddress}}/api/customers/1
+Content-Type: application/json
+
+{
+  "name": "Công ty Cổ phần Minh Phát (Đã cập nhật)",
+  "status": "Active"
+}
+
+
+###############################################################################
+# 2. PHÂN HỆ BẢNG GIÁ (PRICING)
+###############################################################################
+
+### 2.1. Lấy danh sách bảng giá và các mục giá
+GET {{QTKD.Api_HostAddress}}/api/pricelists
+Accept: application/json
+
+### 2.2. Tạo bảng giá mới
+POST {{QTKD.Api_HostAddress}}/api/pricelists
+Content-Type: application/json
+
+{
+  "name": "Bảng giá dịch vụ Cloud 2026",
+  "effectiveDate": "2026-06-01T00:00:00Z"
+}
+
+### 2.3. Thêm mục giá (PriceItem) hợp lệ
+POST {{QTKD.Api_HostAddress}}/api/pricelists/1/items
+Content-Type: application/json
+
+{
+  "serviceCode": "SRV-SECURITY-AUDIT",
+  "unitPrice": 12000000
+}
+
+### 2.4. Thêm mục giá với đơn giá <= 0 (Kiểm tra validate đơn giá hợp lệ)
+POST {{QTKD.Api_HostAddress}}/api/pricelists/1/items
+Content-Type: application/json
+
+{
+  "serviceCode": "SRV-TEST-INVALID",
+  "unitPrice": 0
+}
+
+
+###############################################################################
+# 3. PHÂN HỆ HỢP ĐỒNG (CONTRACT) & US03 / CTR-01, 02, 03
+###############################################################################
+
+### 3.1. Lấy danh sách toàn bộ hợp đồng
+GET {{QTKD.Api_HostAddress}}/api/contracts
+Accept: application/json
+
+### 3.2. Xem chi tiết hợp đồng số 1 (HD-2026-018)
 GET {{QTKD.Api_HostAddress}}/api/contracts/1
+Accept: application/json
+
+### 3.3. Tạo hợp đồng mới (Luôn ở trạng thái Draft)
+POST {{QTKD.Api_HostAddress}}/api/contracts
+Content-Type: application/json
+
+{
+  "contractNo": "HD-2026-099",
+  "customerId": 1,
+  "startDate": "2026-02-01T00:00:00Z",
+  "endDate": "2026-12-31T00:00:00Z",
+  "description": "Hợp đồng thử nghiệm luồng nghiệp vụ",
+  "attachmentUrl": null,
+  "totalAmount": 25000000
+}
+
+### 3.4. DEMO LUỒNG 1: Gửi duyệt khi thiếu dữ liệu tệp (THẤT BẠI - Bắt lỗi CTR-02)
+# Hợp đồng 1 chưa có AttachmentUrl -> phải bị từ chối và giữ nguyên Draft
+POST {{QTKD.Api_HostAddress}}/api/contracts/1/submit
+Accept: application/json
+
+### 3.5. DEMO LUỒNG 2: Bổ sung dữ liệu cho hợp đồng ở Draft (THÀNH CÔNG - Đúng CTR-01)
+PUT {{QTKD.Api_HostAddress}}/api/contracts/1
+Content-Type: application/json
+
+{
+  "startDate": "2026-01-01T00:00:00Z",
+  "endDate": "2026-12-31T00:00:00Z",
+  "description": "Hợp đồng bảo trì CNTT 2026 đã đính kèm đầy đủ tài liệu thẩm định",
+  "attachmentUrl": "https://storage.qtkd.vn/contracts/HD-2026-018-signed.pdf",
+  "totalAmount": 50000000
+}
+
+### 3.6. DEMO LUỒNG 3: Gửi duyệt lại sau khi đã bổ sung hợp lệ (THÀNH CÔNG - CTR-02, CTR-03)
+# Hợp đồng chuyển sang trạng thái PendingApproval
+POST {{QTKD.Api_HostAddress}}/api/contracts/1/submit
+Accept: application/json
+
+### 3.7. DEMO LUỒNG 4: Thử sửa hợp đồng khi đã ở PendingApproval (THẤT BẠI - Bắt lỗi CTR-01)
+# Đang PendingApproval -> API phải từ chối theo CTR-01
+PUT {{QTKD.Api_HostAddress}}/api/contracts/1
+Content-Type: application/json
+
+{
+  "startDate": "2026-01-01T00:00:00Z",
+  "endDate": "2026-12-31T00:00:00Z",
+  "description": "Cố tình sửa đổi hợp đồng khi đang trình duyệt",
+  "attachmentUrl": "https://storage.qtkd.vn/contracts/HD-2026-018-signed.pdf",
+  "totalAmount": 99999999
+}
+
+### 3.8. DEMO LUỒNG 5: Thử chuyển thẳng từ Draft sang Approved (THẤT BẠI - Bắt lỗi CTR-03)
+PUT {{QTKD.Api_HostAddress}}/api/contracts/1/status?targetStatus=Approved
+Accept: application/json
+
+### 3.9. DEMO LUỒNG 6: Gửi duyệt lặp lại cùng một hợp đồng (Tính lũy đẳng - Idempotency)
+# Không tạo thêm xử lý trùng lặp
+POST {{QTKD.Api_HostAddress}}/api/contracts/1/submit
 Accept: application/json
